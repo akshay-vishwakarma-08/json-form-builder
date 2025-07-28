@@ -1,8 +1,10 @@
-"use client";
+// "use client";
 
-import { useEffect, useState } from "react";
+// import { useEffect, useState } from "react";
 import FormBuilder from "../components/formbuilder/FormBuilder";
-import type { FormSchema } from "../components/formbuilder/FormBuilder";
+import type { FormSchema } from "../utils/types";
+
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
 
 // const formSchema = {
 //   submitApi: "/api/submit-form",
@@ -28,20 +30,26 @@ import type { FormSchema } from "../components/formbuilder/FormBuilder";
 //   ],
 // }satisfies FormSchema;
 
-export default function Home() {
-  const [schema, setSchema] = useState<FormSchema | null>(null);
+export default async function Home() {
+  // const [schema, setSchema] = useState<FormSchema | null>(null);
 
-  useEffect(() => {
-    async function fetchSchema() {
-      const res = await fetch("/api/form-schema");
-      if (res.ok) {
-        const data = await res.json();
-        setSchema(data);
-      }
-    }
+  // useEffect(() => {
+  //   async function fetchSchema() {
+  //     const res = await fetch("/api/form-schema");
+  //     if (res.ok) {
+  //       const data = await res.json();
+  //       setSchema(data);
+  //     }
+  //   }
 
-    fetchSchema();
-  }, []);
+  //   fetchSchema();
+  // }, []);
+
+  const res = await fetch(`${baseUrl}/api/form-schema`, {
+    cache: "no-store",
+  });
+
+  const schema: FormSchema = await res.json();
 
   return (
     <main className="max-w-2xl mx-auto mt-10">
