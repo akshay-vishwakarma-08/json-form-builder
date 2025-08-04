@@ -7,7 +7,7 @@ import {
   Section,
   Row,
   Column,
-} from "../../utils/types"; // use your types file or inline it
+} from "../../utils/types";
 
 interface Props {
   schema: FormSchema;

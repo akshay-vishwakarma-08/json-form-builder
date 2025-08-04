@@ -1,64 +1,75 @@
-// "use client";
 
-// import { useEffect, useState } from "react";
-import FormBuilder from "../components/formbuilder/FormBuilder";
-import type { FormSchema } from "../utils/types";
+// import type { FormSchema } from "../utils/types";
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+// const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
 
-// const formSchema = {
-//   submitApi: "/api/submit-form",
-//   fields: [
-//     { name: "name", label: "Name", type: "text", required: true, defaultValue:"akshay" },
-//     { name: "email", label: "Email", type: "email", required: true },
-//     { name: "age", label: "Age", type: "number" },
-//     { name: "test", label: "test", type: "text" },
-//     {
-//       name: "gender",
-//       label: "Gender",
-//       type: "select",
-//       options: ["Male", "Female", "Other"],
-//       defaultValue: "Male"
-//     },
-//     {
-//       name: "Category",
-//       label:"Category",
-//       type: "radio",
-//       options: ["Male", "Female", "Other"],
-//       defaultValue: "Female"
-//     },
-//   ],
-// }satisfies FormSchema;
+// export default async function Home() {
+//   const res = await fetch(`${baseUrl}/api/form-schema`);
+
+//   const schema: FormSchema = await res.json();
+
+//   return (
+//     <main className="max-w-7xl mx-auto mt-10">
+//       <h1 className="text-2xl font-bold mb-6 flex justify-center">Dynamic Form Builder</h1>
+//       {schema ? (
+//         <FormBuilderServer schema={schema} />
+//       ) : (
+//         <p className="text-gray-500 h-full flex justify-center items-center w-full">No Schema Present...</p>
+//       )}
+//     </main>
+//   );
+// }
+
+//SSR with cached schema
+// import { getCachedSchemaOrFetch } from "@/lib/formCache";
+// import FormBuilderServer from "@/components/formbuilder/FormBuilderServer";
+// import { getCachedHtml,setCachedHtml } from "@/lib/htmlCache";
+
+
+// export default async function Home(){
+//   const { schema,schemaHash } = await getCachedSchemaOrFetch();
+
+//   let formHtml = await getCachedHtml(schemaHash)
+
+//   if (!formHtml){
+//     console.log("No Cached html. Rendering...")
+//   }else{
+//     console.log("cache found...")
+//   }
+
+//   return (
+//     <main className="max-w-7xl mx-auto mt-10">
+//       <h1 className="text-2xl font-bold mb-6 flex justify-center">Dynamic Form Builder</h1>
+//       <FormBuilderServer schema={schema} />
+//     </main>
+//   )
+// }
+
+
+import { getCachedSchemaOrFetch } from "@/lib/formCache";
+import FormBuilderServer from "@/components/formbuilder/FormBuilderServer";
+import { getCachedHtml } from "@/lib/htmlCache";
 
 export default async function Home() {
-  // const [schema, setSchema] = useState<FormSchema | null>(null);
+  const { schema, schemaHash } = await getCachedSchemaOrFetch();
 
-  // useEffect(() => {
-  //   async function fetchSchema() {
-  //     const res = await fetch("/api/form-schema");
-  //     if (res.ok) {
-  //       const data = await res.json();
-  //       setSchema(data);
-  //     }
-  //   }
+  const cachedHtml = await getCachedHtml(schemaHash);
 
-  //   fetchSchema();
-  // }, []);
-
-  const res = await fetch(`${baseUrl}/api/form-schema`, {
-    cache: "no-store",
-  });
-
-  const schema: FormSchema = await res.json();
+  if (cachedHtml) {
+    console.log("Using cached form HTML (ignored in JSX for now)");
+  } else {
+    console.log("No cached HTML found. Will render JSX directly.");
+  }
 
   return (
-    <main className="max-w-2xl mx-auto mt-10">
-      <h1 className="text-2xl font-bold mb-6 flex justify-center">Dynamic Form Builder</h1>
-      {schema ? (
-        <FormBuilder schema={schema} />
-      ) : (
-        <p className="text-gray-500 h-full flex justify-center items-center w-full">No Schema Present...</p>
-      )}
+    <main className="max-w-7xl mx-auto mt-10">
+      <h1 className="text-2xl font-bold mb-6 flex justify-center">
+        Dynamic Form Builder
+      </h1>
+      <div>
+        {schema ? <FormBuilderServer schema={schema} /> : <div>No Schema found ...</div>}
+      </div>
     </main>
   );
 }
+
