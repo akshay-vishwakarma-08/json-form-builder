@@ -53,7 +53,11 @@ import { getCachedHtml } from "@/lib/htmlCache";
 export default async function Home() {
   const { schema, schemaHash } = await getCachedSchemaOrFetch();
 
-  const cachedHtml = await getCachedHtml(schemaHash);
+  let cachedHtml: string | null = null;
+  if (schemaHash) {
+    cachedHtml = await getCachedHtml(schemaHash);
+  }
+
 
   if (cachedHtml) {
     console.log("Using cached form HTML (ignored in JSX for now)");
